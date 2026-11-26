@@ -1,0 +1,6 @@
+Geo-zone profile: {{ .Values.profile }}
+Open: https://{{ .Values.hostname }}/
+
+Traefik terminates TLS. SuperTokens Core is private at the internal service
+auth-service:3567 and must not be exposed by
+an Ingress.

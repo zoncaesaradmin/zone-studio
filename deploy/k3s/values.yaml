@@ -1,0 +1,33 @@
+profile: standalone
+secretRevision: ""
+
+images:
+  sessionGateway: registry.example/geo-zone/session-gateway:dev
+  sessionGatewayPullPolicy: IfNotPresent
+  postgis: docker.io/postgis/postgis:16-3.7@sha256:c493152a135059753aef4d8db20c9c55a11aaeae0768e8d7710c23df47be89f2
+  postgrest: docker.io/postgrest/postgrest:v12.2.12@sha256:5f4ce744539bbba786b4e24dbbd95bdb2a956dcf568c5374995a0ff4a68f5bd2
+  # Resolve this tag to an immutable digest during release promotion.
+  supertokens: registry.supertokens.io/supertokens/supertokens-postgresql:11.0
+
+hostname: geo.example.com
+tlsSecretName: geo-zone-tls
+storageClassName: local-path
+databaseStorage: 10Gi
+backupSchedule: "@daily"
+
+auth:
+  apiDomain: https://geo.example.com
+  websiteDomain: https://geo.example.com
+  appName: Geo-Zone
+  cookieSecure: "true"
+  # Empty uses the packaged Core service. Set this to a private shared Core
+  # URL during a future shared-auth deployment; do not expose Core publicly.
+  coreConnectionURI: ""
+
+secrets:
+  name: geo-zone-secrets
+  dbPasswordKey: POSTGRES_PASSWORD
+  jwtSecretKey: POSTGREST_JWT_SECRET
+  supertokensApiKey: SUPERTOKENS_API_KEY
+  supertokensConnectionURI: SUPERTOKENS_CONNECTION_URI
+  postgrestURI: PGRST_DB_URI

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Geo-Zone sign in</title>
+<style>body{font:16px system-ui,sans-serif;background:#f5f1ea;color:#25231f;display:grid;place-items:center;min-height:100vh;margin:0}.card{background:#fff;padding:2rem;max-width:24rem;width:calc(100% - 3rem);box-shadow:0 8px 30px #0001}label{display:block;margin:1rem 0 .35rem}input,button{box-sizing:border-box;width:100%;padding:.7rem;font:inherit}button{margin-top:1.25rem;background:#25231f;color:#fff;border:0;cursor:pointer}#error{color:#a33;min-height:1.4em}</style></head>
+<body><main class="card"><h1>Geo-Zone</h1><p>Employee sign in</p><form id="login"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button>Sign in</button><p id="error" role="alert"></p></form></main>
+<script>
+document.querySelector('#login').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const response = await fetch('/auth/signin', {method:'POST', headers:{'content-type':'application/json', rid:'emailpassword'}, body:JSON.stringify({formFields:[{id:'email',value:form.get('email')},{id:'password',value:form.get('password')}]})});
+  if (response.ok) { window.location.href='/'; return; }
+  let message='Sign in failed.'; try { const data=await response.json(); message=data.message||message; } catch {}
+  document.querySelector('#error').textContent=message;
+});
+</script></body></html>

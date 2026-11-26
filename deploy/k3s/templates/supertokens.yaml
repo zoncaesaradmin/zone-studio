@@ -1,0 +1,60 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service
+  labels:
+    {{- include "geo-zone.labels" . | nindent 4 }}
+spec:
+  selector:
+    app.kubernetes.io/component: supertokens
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  ports:
+    - name: core
+      port: 3567
+      targetPort: core
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  labels:
+    {{- include "geo-zone.labels" . | nindent 4 }}
+    app.kubernetes.io/component: supertokens
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: supertokens
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      annotations:
+        geo-zone/secrets-revision: {{ .Values.secretRevision | quote }}
+      labels:
+        {{- include "geo-zone.labels" . | nindent 8 }}
+        app.kubernetes.io/component: supertokens
+    spec:
+      containers:
+        - name: supertokens
+          image: {{ .Values.images.supertokens | quote }}
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: core
+              containerPort: 3567
+          env:
+            - name: POSTGRESQL_CONNECTION_URI
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.name }}
+                  key: {{ .Values.secrets.supertokensConnectionURI }}
+            - name: API_KEYS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.name }}
+                  key: {{ .Values.secrets.supertokensApiKey }}
+          readinessProbe:
+            httpGet:
+              path: /hello
+              port: core
+            initialDelaySeconds: 10
+            periodSeconds: 5

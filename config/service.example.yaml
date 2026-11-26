@@ -1,0 +1,42 @@
+# One workstation input file for the build-host → registry → target flow.
+# Do not put passwords or private key contents here. SSH keys and certificate
+# paths are referenced by path; generated application credentials are created
+# as Kubernetes Secrets on the target. The source checkout and hidden runtime
+# directory are intentionally separate.
+
+build_host:
+  # SSH user@host or an SSH config alias of the amd64 build machine.
+  alias: zonsys@192.168.1.151
+
+registry:
+  # Registry host only. The build host publishes and the target pulls from it.
+  host: 192.168.1.156
+  # Keep the repository stable; release tags and digests identify each build.
+  repository: geo-zone
+  # The LAN artifact registry uses a private certificate in development.
+  tls_verify: false
+  # Names only; values are supplied in the workstation environment.
+  username_env: DEV_REGISTRY_USER
+  token_env: DEV_REGISTRY_TOKEN
+
+target_host:
+  # SSH user@host or an SSH config alias.
+  alias: zonsys@192.168.1.153
+  # Optional for EC2 when the key is not already selected by ssh-agent/config.
+  # identity_file: /Users/you/.ssh/ec2-zone.pem
+
+install:
+  # The browser origin must match the public certificate hostname.
+  origin: https://geo.zonited.com
+  tls_cert_file: /Users/you/capp/letsencrypt/config/live/geo.zonited.com/fullchain.pem
+  tls_key_file: /Users/you/capp/letsencrypt/config/live/geo.zonited.com/privkey.pem
+
+# EC2 changes are limited to target_host and install. The build host and
+# registry can remain the same when the EC2 target can reach the registry.
+# target_host:
+#   alias: ubuntu@EC2_PUBLIC_IP
+#   identity_file: /Users/you/.ssh/ec2-zone.pem
+# install:
+#   origin: https://geo.example.com
+#   tls_cert_file: /Users/you/certs/geo.example.com/fullchain.pem
+#   tls_key_file: /Users/you/certs/geo.example.com/privkey.pem

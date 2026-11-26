@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: data-backups
+  labels:
+    {{- include "geo-zone.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backups
+spec:
+  schedule: {{ .Values.backupSchedule | quote }}
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: pg-dump
+              image: {{ .Values.images.postgis | quote }}
+              env:
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.secrets.name }}
+                      key: {{ .Values.secrets.dbPasswordKey }}
+              command: ["sh", "-ceu"]
+              args:
+                - pg_dump --format=custom --no-password --host=spatial-database --username=postgres geozone > "/backups/geo-$(date -u +%Y%m%dT%H%M%SZ).dump"
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: geo-zone-backups
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: geo-zone-backups
+  labels:
+    {{- include "geo-zone.labels" . | nindent 4 }}
+spec:
+  storageClassName: {{ .Values.storageClassName | quote }}
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 10Gi
